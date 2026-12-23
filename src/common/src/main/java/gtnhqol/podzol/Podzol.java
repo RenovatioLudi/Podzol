@@ -2,6 +2,7 @@ package gtnhqol.podzol;
 
 import com.mojang.logging.LogUtils;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 //#if >=26.1.2
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,12 @@ public final class Podzol {
     public static Predicate<ServerPlayer> hasClientMod = player -> false;
     /** Server side: sends the server's noclip settings to a client that has Podzol. */
     public static BiConsumer<ServerPlayer, Packets.Settings> sendSettings = (player, settings) -> {
+    };
+    /** Server side: tells a client that has Podzol about another player's noclip. */
+    public static BiConsumer<ServerPlayer, Packets.Noclipper> sendNoclipper = (player, noclipper) -> {
+    };
+    /** Client side, set by the client: sends the client's own creativeNoclip to a server that has Podzol. */
+    public static Consumer<Packets.Wanted> sendWanted = wanted -> {
     };
 
     //#if >=26.1.2

@@ -34,3 +34,8 @@ Made by ${mod_authors}. Not affiliated with the authors of Podzol.
 
 [[mixins]]
 config="podzol.mixins.json"
+#?if 26.1.2
+
+[[mixins]]
+config="podzol-neoforge.mixins.json"
+#?endif

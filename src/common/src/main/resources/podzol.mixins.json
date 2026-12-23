@@ -4,7 +4,8 @@
   "package": "gtnhqol.podzol.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "PlayerMixin"
+    "PlayerMixin",
+    "ServerPlayerMixin"
   ],
   "client": [
     "BlockOverlayMixin",

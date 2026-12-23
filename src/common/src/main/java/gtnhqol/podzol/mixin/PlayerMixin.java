@@ -36,6 +36,12 @@ public abstract class PlayerMixin extends LivingEntity implements NoclipPlayer {
     /** Server side: the settings this player's client last got, or -1. */
     @Unique
     private int podzol$sent = -1;
+    /** Server side: the noclip state the other clients last got (0 or 1), or -1. */
+    @Unique
+    private int podzol$announced = -1;
+    /** Server side: this player's client has creativeNoclip off. */
+    @Unique
+    private boolean podzol$refused;
 
     private PlayerMixin(EntityType<? extends LivingEntity> type, Level level) {
         super(type, level);
@@ -44,6 +50,26 @@ public abstract class PlayerMixin extends LivingEntity implements NoclipPlayer {
     @Override
     public boolean podzol$noclipping() {
         return podzol$noclip;
+    }
+
+    @Override
+    public boolean podzol$wanted() {
+        return !podzol$refused;
+    }
+
+    @Override
+    public void podzol$setWanted(boolean wanted) {
+        podzol$refused = !wanted;
+    }
+
+    @Override
+    public void podzol$abilitiesChanged() {
+        Player self = (Player) (Object) this;
+        // without this, movement that arrives before the next tick would still pass through blocks
+        if (podzol$noclip && !self.isSpectator() && !Noclip.active(self)) {
+            noPhysics = false;
+            podzol$noclip = false;
+        }
     }
 
     /** Vanilla sets noPhysics from spectator mode every tick, so noclip ends by itself when we stop setting it. */
@@ -61,8 +87,10 @@ public abstract class PlayerMixin extends LivingEntity implements NoclipPlayer {
     @Inject(method = "tick", at = @At("TAIL"))
     private void podzol$afterTick(CallbackInfo ci) {
         Player self = (Player) (Object) this;
-        // noclipPlaceInside counts no-clip from anywhere, not only ours; spectators never block placement anyway
-        boolean pass = noPhysics && !self.isSpectator() && Noclip.placeInside(self);
+        // noclipPlaceInside counts no-clip from anywhere, not only ours; spectators never block placement anyway.
+        // Another player's noPhysics is not set on this client, so the server says who is noclipping.
+        boolean clipping = noPhysics || level().isClientSide() && Noclip.clientSeesNoclip.test(self);
+        boolean pass = clipping && !self.isSpectator() && Noclip.placeInside(self);
         if (pass && blocksBuilding) {
             blocksBuilding = false;
             podzol$unblocked = true;
@@ -74,9 +102,16 @@ public abstract class PlayerMixin extends LivingEntity implements NoclipPlayer {
         if (self instanceof ServerPlayer server) {
             int settings = (PodzolConfig.creativeNoclip ? 1 : 0) | (PodzolConfig.noclipPlaceInside ? 2 : 0);
             if (settings != podzol$sent && Podzol.hasClientMod.test(server)) {
+                boolean first = podzol$sent == -1;
                 podzol$sent = settings;
                 Podzol.sendSettings.accept(server,
                         new Packets.Settings(PodzolConfig.creativeNoclip, PodzolConfig.noclipPlaceInside));
+                if (first) Noclip.tellAbout(server);
+            }
+            int noclipping = podzol$noclip ? 1 : 0;
+            if (noclipping != podzol$announced) {
+                podzol$announced = noclipping;
+                Noclip.announce(server, podzol$noclip);
             }
         }
     }

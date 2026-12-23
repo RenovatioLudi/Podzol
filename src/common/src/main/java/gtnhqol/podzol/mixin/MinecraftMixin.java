@@ -79,7 +79,7 @@ public abstract class MinecraftMixin {
     /** Vanilla would ask the server, which refuses a block out of reach. Loader input events have already run. */
     @Inject(method = "pickBlockOrEntity", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;handlePickItemFromBlock(Lnet/minecraft/core/BlockPos;Z)V"),
-            cancellable = true)
+            cancellable = true, require = 0, expect = 1)
     private void podzol$pickOnClient(CallbackInfo ci) {
         if (podzol$far != null && hitResult == podzol$far) {
             LongPick.pick((Minecraft) (Object) this, podzol$far);

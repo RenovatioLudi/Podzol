@@ -24,7 +24,7 @@ public final class PodzolConfig {
         CREATIVE_NOCLIP("creativeNoclip", "Noclip while flying in creative."),
         FAST_LANG("fastLang", "Only reload language files when switching language."),
         NOCLIP_HIDE_INSIDE_FACES("noclipHideInsideFaces",
-                "Don't render the block around the camera inside-out while noclipping."),
+                "Keep the terrain drawn while the camera is inside blocks."),
         NOCLIP_HIDE_OVERLAYS("noclipHideOverlays", "Hide block, water and fire overlays while noclipping."),
         NOCLIP_PLACE_INSIDE("noclipPlaceInside", "Allow placing blocks inside noclipping players.");
 

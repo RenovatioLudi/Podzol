@@ -1,5 +1,6 @@
 {
   "podzol.config.undo": "Undo Changes",
+  "podzol.config.undo_row": "Undo",
   "podzol.config.defaults": "Reset to Default",
   "podzol.config.reset": "Reset"
 }
