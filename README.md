@@ -16,6 +16,9 @@ Fabric) and 1.21.1, 26.1.2, 26.2, 26.3 and 26.4 (NeoForge, Fabric). Not affiliat
 Noclip needs Podzol on the client and on the server. With it on only one side, noclip stays off and nothing else
 changes. Pick block and language switching are client features and work on any server.
 
+In multiplayer the server's `creativeNoclip` and `noclipPlaceInside` apply to everyone. You can also turn
+`creativeNoclip` off for yourself in your own config. Noclip goes through the world border too.
+
 Fabric needs Fabric API. Mod Menu is optional and adds the Config button.
 
 ## Configuration
