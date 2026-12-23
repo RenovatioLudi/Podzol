@@ -2,7 +2,6 @@ package gtnhqol.podzol.client;
 
 import gtnhqol.podzol.PodzolConfig;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
@@ -47,7 +46,7 @@ public final class PodzolConfigScreen extends Screen {
         int y = top;
         for (PodzolConfig.Option option : PodzolConfig.Option.values()) {
             int i = option.ordinal();
-            label(Component.literal(option.key), left, y + 6);
+            label(name(option.key, values[i] != option.get(), true), left, y + 6);
             Button value = Button.builder(bool(values[i]), button -> {
                 values[i] = !values[i];
                 rebuild();
@@ -66,7 +65,8 @@ public final class PodzolConfigScreen extends Screen {
 
         String saved = Integer.toString(PodzolConfig.pickBlockRange);
         String standard = Integer.toString(PodzolConfig.DEFAULT_PICK_RANGE);
-        label(Component.literal(PodzolConfig.PICK_RANGE_KEY), left, y + 6);
+        StringWidget rangeName =
+                label(name(PodzolConfig.PICK_RANGE_KEY, !range.equals(saved), valid(range)), left, y + 6);
         EditBox box = new EditBox(font, left + 149, y + 1, 64, 18, Component.literal(PodzolConfig.PICK_RANGE_KEY));
         box.setMaxLength(5);
         box.setValue(range);
@@ -75,6 +75,34 @@ public final class PodzolConfigScreen extends Screen {
         addRenderableWidget(box);
         Button undoRange = undo(y, !range.equals(saved), () -> box.setValue(saved));
         Button resetRange = reset(y, !range.equals(standard), () -> box.setValue(standard));
+        y += ROW + 8;
+
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
+            apply();
+            onClose();
+        }).bounds(left, y, 96, 20).build());
+        Button undoAll = addRenderableWidget(Button.builder(Component.translatable("podzol.config.undo"), button -> {
+            read();
+            rebuild();
+        }).bounds(left + 102, y, 96, 20).build());
+        Button resetAll = addRenderableWidget(Button.builder(Component.translatable("podzol.config.defaults"), button -> {
+            for (int i = 0; i < values.length; i++) values[i] = true;
+            range = standard;
+            rebuild();
+        }).bounds(left + 204, y, 96, 20).build());
+        // greyed out when there is nothing to undo or reset, as the original's screen
+        Runnable bottom = () -> {
+            boolean changed = !range.equals(saved);
+            boolean custom = !range.equals(standard);
+            for (PodzolConfig.Option option : PodzolConfig.Option.values()) {
+                changed |= values[option.ordinal()] != option.get();
+                custom |= !values[option.ordinal()];
+            }
+            undoAll.active = changed;
+            resetAll.active = custom;
+        };
+        bottom.run();
+
         box.setResponder(text -> {
             // digits and a leading minus only, as the original's number field
             if (!text.matches("-?[0-9]*")) {
@@ -84,22 +112,21 @@ public final class PodzolConfigScreen extends Screen {
             range = text;
             undoRange.active = !range.equals(saved);
             resetRange.active = !range.equals(standard);
+            rangeName.setMessage(name(PodzolConfig.PICK_RANGE_KEY, !range.equals(saved), valid(range)));
+            bottom.run();
         });
-        y += ROW + 8;
+    }
 
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
-            apply();
-            onClose();
-        }).bounds(left, y, 96, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("podzol.config.undo"), button -> {
-            read();
-            rebuild();
-        }).bounds(left + 102, y, 96, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("podzol.config.defaults"), button -> {
-            for (int i = 0; i < values.length; i++) values[i] = true;
-            range = Integer.toString(PodzolConfig.DEFAULT_PICK_RANGE);
-            rebuild();
-        }).bounds(left + 204, y, 96, 20).build());
+    private static boolean valid(String text) {
+        if (!text.matches("-?[0-9]+")) return false;
+        int number = Integer.parseInt(text); // the box holds five characters at most
+        return number >= PodzolConfig.MIN_PICK_RANGE && number <= PodzolConfig.MAX_PICK_RANGE;
+    }
+
+    /** An option's name, coloured as in the original: grey, white italics once changed, red when the value is bad. */
+    private static Component name(String key, boolean changed, boolean valid) {
+        ChatFormatting colour = !valid ? ChatFormatting.RED : changed ? ChatFormatting.WHITE : ChatFormatting.GRAY;
+        return Component.literal(key).withStyle(style -> style.applyFormat(colour).withItalic(changed));
     }
 
     private Button undo(int y, boolean active, Runnable action) {
@@ -123,11 +150,12 @@ public final class PodzolConfigScreen extends Screen {
     }
 
     /** A line of text; {@code x} below zero centers it. */
-    private void label(Component text, int x, int y) {
-        AbstractWidget widget = new StringWidget(text, font);
+    private StringWidget label(Component text, int x, int y) {
+        StringWidget widget = new StringWidget(text, font);
+        widget.setWidth(widget.getWidth() + 2); // room for italics
         widget.setX(x < 0 ? (width - widget.getWidth()) / 2 : x);
         widget.setY(y);
-        addRenderableWidget(widget);
+        return addRenderableWidget(widget);
     }
 
     private static Component bool(boolean value) {
