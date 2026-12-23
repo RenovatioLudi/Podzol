@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "gtnhqol.podzol.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerMixin"
+  ],
+  "client": [
+    "BlockOverlayMixin",
+    "CullingMixin",
+    "LanguageSelectScreenMixin",
+    "MinecraftMixin",
+    "OverlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

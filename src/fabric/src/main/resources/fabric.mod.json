@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "Creative noclip, long-range pick block and fast language switching, ported from Podzol (1.7.10). Not affiliated with the authors of Podzol.",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["gtnhqol.podzol.fabric.FabricEntry"],
+    "client": ["gtnhqol.podzol.fabric.FabricClient"],
+    "modmenu": ["gtnhqol.podzol.fabric.PodzolModMenu"]
+  },
+  "mixins": ["podzol.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

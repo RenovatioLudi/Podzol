@@ -1,0 +1,27 @@
+//#if 1.20.1
+// Nothing is built here; see forge/build.gradle and fabric/build.gradle.
+//#else
+// Nothing is built here; see neoforge/build.gradle and fabric/build.gradle.
+//#endif
+allprojects {
+    group = mod_group_id
+    version = mod_version
+}
+
+// Every jar carries the license (LGPL-2.1) and the notice of where the mod comes from, with the mod id in each file
+// name so mods don't clash: META-INF/LICENSE_<modid> and META-INF/THIRD_PARTY_NOTICES_<modid>.md.
+subprojects {
+    tasks.matching { it.name == 'jar' || it.name == 'sourcesJar' }.configureEach {
+        def home = file("${rootDir}/../..")
+        def texts = ['LICENSE', 'THIRD_PARTY_NOTICES.md']
+        if (!texts.every { new File(home, it).isFile() }) {
+            throw new GradleException("license files missing in ${home}")
+        }
+        texts.each { name ->
+            from(new File(home, name)) {
+                into 'META-INF'
+                rename { name.endsWith('.md') ? "${name.take(name.length() - 3)}_${mod_id}.md" : "${name}_${mod_id}" }
+            }
+        }
+    }
+}
