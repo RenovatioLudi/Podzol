@@ -1,5 +1,6 @@
 package gtnhqol.podzol.client;
 
+import gtnhqol.podzol.OtherMods;
 import gtnhqol.podzol.PodzolConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
@@ -24,6 +25,8 @@ public final class PodzolConfigScreen extends Screen {
     private final Screen parent;
     private final boolean[] values = new boolean[PodzolConfig.Option.values().length];
     private String range;
+    /** The mod that does the language switching instead of us, or null. */
+    private final String languageMod = OtherMods.languageSwitcher();
 
     public PodzolConfigScreen(Screen parent) {
         super(Component.literal("config/" + PodzolConfig.FILE_NAME));
@@ -46,17 +49,27 @@ public final class PodzolConfigScreen extends Screen {
         int y = top;
         for (PodzolConfig.Option option : PodzolConfig.Option.values()) {
             int i = option.ordinal();
-            label(name(option.key, values[i] != option.get(), true), left, y + 6);
-            Button value = Button.builder(bool(values[i]), button -> {
-                values[i] = !values[i];
-                rebuild();
-            }).bounds(left + 148, y, 66, 20).tooltip(tooltip(option.key, option.comment, "[default: true]")).build();
+            boolean taken = takenOver(option);
+            // greyed out, with the mod's name on the row, when another mod decides this
+            Component name = taken
+                    ? Component.literal(option.key + " (" + languageMod + ")").withStyle(ChatFormatting.DARK_GRAY)
+                    : name(option.key, values[i] != option.get(), true);
+            label(name, left, y + 6);
+            Tooltip hint = taken
+                    ? Tooltip.create(Component.translatable("podzol.config.taken_over", languageMod))
+                    : tooltip(option.key, option.comment, "[default: true]");
+            Button value = Button.builder(taken ? Component.literal(Boolean.toString(values[i])) : bool(values[i]),
+                    button -> {
+                        values[i] = !values[i];
+                        rebuild();
+                    }).bounds(left + 148, y, 66, 20).tooltip(hint).build();
+            value.active = !taken;
             addRenderableWidget(value);
-            undo(y, values[i] != option.get(), () -> {
+            undo(y, !taken && values[i] != option.get(), () -> {
                 values[i] = option.get();
                 rebuild();
             });
-            reset(y, !values[i], () -> {
+            reset(y, !taken && !values[i], () -> {
                 values[i] = true;
                 rebuild();
             });
@@ -86,7 +99,9 @@ public final class PodzolConfigScreen extends Screen {
             rebuild();
         }).bounds(left + 102, y, 96, 20).build());
         Button resetAll = addRenderableWidget(Button.builder(Component.translatable("podzol.config.defaults"), button -> {
-            for (int i = 0; i < values.length; i++) values[i] = true;
+            for (PodzolConfig.Option option : PodzolConfig.Option.values()) {
+                if (!takenOver(option)) values[option.ordinal()] = true;
+            }
             range = standard;
             rebuild();
         }).bounds(left + 204, y, 96, 20).build());
@@ -95,6 +110,7 @@ public final class PodzolConfigScreen extends Screen {
             boolean changed = !range.equals(saved);
             boolean custom = !range.equals(standard);
             for (PodzolConfig.Option option : PodzolConfig.Option.values()) {
+                if (takenOver(option)) continue;
                 changed |= values[option.ordinal()] != option.get();
                 custom |= !values[option.ordinal()];
             }
@@ -115,6 +131,10 @@ public final class PodzolConfigScreen extends Screen {
             rangeName.setMessage(name(PodzolConfig.PICK_RANGE_KEY, !range.equals(saved), valid(range)));
             bottom.run();
         });
+    }
+
+    private boolean takenOver(PodzolConfig.Option option) {
+        return option == PodzolConfig.Option.FAST_LANG && languageMod != null;
     }
 
     private static boolean valid(String text) {

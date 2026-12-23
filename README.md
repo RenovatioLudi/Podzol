@@ -10,6 +10,7 @@ Fabric) and 1.21.1, 26.1.2, 26.2, 26.3 and 26.4 (NeoForge, Fabric). Not affiliat
 - **Long-range pick block.** In creative, pick block (middle click) picks blocks up to 256 blocks away when nothing is
   in normal reach.
 - **Fast language switching.** Changing the language reloads only the language files, not every resource pack.
+  With Sodium Extras or Chloride installed, their own switch does this and `fastLang` is greyed out.
 
 ## Installing
 

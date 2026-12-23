@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "gtnhqol.podzol.mixin",
+  "plugin": "gtnhqol.podzol.mixin.PodzolMixinPlugin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "PoseMixin",
