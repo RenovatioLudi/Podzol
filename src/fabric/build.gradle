@@ -56,6 +56,11 @@ loom {
 }
 //#endif
 
+// The Mixin that ships with Fabric Loader 0.17 and later declares @Redirect.at as a list. Annotations compiled against it
+// crash that loader's own MixinExtras ("ArrayList cannot be cast to AnnotationNode"), so compile against the last release
+// with the single form, which the game reads fine.
+configurations.compileClasspath.resolutionStrategy.force 'net.fabricmc:sponge-mixin:0.15.4+mixin.0.8.7'
+
 dependencies {
     //#if <=1.21.1
     minecraft "com.mojang:minecraft:${minecraft_version}"
