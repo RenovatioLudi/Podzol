@@ -1,7 +1,10 @@
 {
   "podzol.config.undo": "Undo Changes",
-  "podzol.config.undo_row": "Undo",
-  "podzol.config.taken_over": "%s does the language switching. Change it in its settings.",
+  "podzol.config.undo_all": "Undo All Changes. If the Apply globally checkbox is checked changes to child screens will also be undone.",
   "podzol.config.defaults": "Reset to Default",
-  "podzol.config.reset": "Reset"
+  "podzol.config.defaults_all": "Reset All to Default. If the Apply globally checkbox is checked values on child screens will also be reset.",
+  "podzol.config.apply_globally": "Apply globally",
+  "podzol.config.apply_globally.hint": "Apply Undo Changes or Reset to Default globally.",
+  "podzol.config.search": "Search...",
+  "podzol.config.taken_over": "%s does the language switching. Change it in its settings."
 }
