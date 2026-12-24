@@ -148,7 +148,7 @@ public final class PodzolConfigScreen extends DrawnScreen {
      * letter is ignored where it is, so the cursor does not move.
      */
     private EditBox numberBox(String name) {
-        EditBox box = new EditBox(font, controlX + 5, 0, controlWidth - 10, 8, Component.literal(name)) {
+        EditBox box = new EditBox(font, controlX + 6, 0, controlWidth - 12, 8, Component.literal(name)) {
             @Override
             public void insertText(String text) {
                 boolean minus = text.equals("-") && getCursorPosition() == 0 && !getValue().startsWith("-");
@@ -377,7 +377,7 @@ public final class PodzolConfigScreen extends DrawnScreen {
         String name = row.option == null ? row.name : label(row.option);
         plain(Component.literal(name).withStyle(style -> style.applyFormat(colour).withItalic(changed)), labelX,
                 rowY + ENTRY / 2 - 9 / 2, 0xFFFFFF);
-        if (row.option == null) frame(controlX + 1, rowY + 1, controlWidth - 2, 16);
+        if (row.option == null) frame(controlX + 2, rowY + 1, controlWidth - 4, 16);
         renderWidget(row.control, x, y);
         if (row.option != null) {
             boolean value = values[row.option.ordinal()];
