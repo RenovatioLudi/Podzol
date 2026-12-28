@@ -111,9 +111,10 @@ public final class PodzolConfigScreen extends DrawnScreen {
                 : tooltipLines(option.key, option.comment, "[default: true]");
         row.control = addWidget(Button.builder(Component.empty(),
                 b -> values[option.ordinal()] = !values[option.ordinal()])
+                .createNarration(n -> Component.literal(label(option) + ": " + values[option.ordinal()]))
                 .bounds(controlX, 0, controlWidth, 18).build());
-        row.undo = addWidget(small(barX - 44, b -> values[option.ordinal()] = option.get()));
-        row.reset = addWidget(small(barX - 22, b -> values[option.ordinal()] = true));
+        row.undo = addWidget(small(barX - 44, row.name, "undo", b -> values[option.ordinal()] = option.get()));
+        row.reset = addWidget(small(barX - 22, row.name, "defaults", b -> values[option.ordinal()] = true));
         return row;
     }
 
@@ -132,8 +133,8 @@ public final class PodzolConfigScreen extends DrawnScreen {
             else box.setValue(range);
         });
         row.control = addWidget(box);
-        row.undo = addWidget(small(barX - 44, b -> box.setValue(savedRange())));
-        row.reset = addWidget(small(barX - 22, b -> box.setValue(defaultRange())));
+        row.undo = addWidget(small(barX - 44, row.name, "undo", b -> box.setValue(savedRange())));
+        row.reset = addWidget(small(barX - 22, row.name, "defaults", b -> box.setValue(defaultRange())));
         return row;
     }
 
@@ -150,7 +151,8 @@ public final class PodzolConfigScreen extends DrawnScreen {
         EditBox box = new EditBox(font, controlX + 5, 0, controlWidth - 10, 8, Component.literal(name)) {
             @Override
             public void insertText(String text) {
-                if (text.matches("[0-9]*") || text.equals("-") && getCursorPosition() == 0) super.insertText(text);
+                boolean minus = text.equals("-") && getCursorPosition() == 0 && !getValue().startsWith("-");
+                if (text.matches("[0-9]*") || minus) super.insertText(text);
             }
         };
         box.setBordered(false);
@@ -166,8 +168,11 @@ public final class PodzolConfigScreen extends DrawnScreen {
         return x >= left && x < left + w && y >= top && y < top + h;
     }
 
-    private static Button small(int x, Button.OnPress press) {
-        return Button.builder(Component.empty(), press).bounds(x, 0, 18, 18).build();
+    private static Button small(int x, String name, String key, Button.OnPress press) {
+        // the buttons show a glyph drawn over them, so the narrator gets its words here
+        return Button.builder(Component.empty(), press)
+                .createNarration(n -> Component.literal(name + ": " + I18n.get("podzol.config." + key)))
+                .bounds(x, 0, 18, 18).build();
     }
 
     private static Component tr(String key) {
@@ -201,17 +206,20 @@ public final class PodzolConfigScreen extends DrawnScreen {
                 if (row.option == null) setRange(savedRange());
                 else if (!takenOver(row.option)) values[row.option.ordinal()] = row.option.get();
             }
-        }).bounds(x + done + 5, height - 29, undo, 20).build());
+        }).createNarration(n -> Component.translatable("podzol.config.undo"))
+                .bounds(x + done + 5, height - 29, undo, 20).build());
         resetAll = addRenderableWidget(Button.builder(Component.empty(), b -> {
             for (Row row : shown) {
                 if (row.option == null) setRange(defaultRange());
                 else if (!takenOver(row.option)) values[row.option.ordinal()] = true;
             }
-        }).bounds(x + done + 5 + undo + 5, height - 29, reset, 20).build());
+        }).createNarration(n -> Component.translatable("podzol.config.defaults"))
+                .bounds(x + done + 5 + undo + 5, height - 29, reset, 20).build());
         // Forge draws its checkbox on a disabled button; clicked() handles the click. It only matters for screens
         // with categories below them, which this one has none of.
         checkbox = Button.builder(Component.empty(), b -> {
-        }).bounds(x + done + 5 + undo + 5 + reset + 5, height - 24, 11, 11).build();
+        }).createNarration(n -> Component.translatable("podzol.config.apply_globally"))
+                .bounds(x + done + 5 + undo + 5 + reset + 5, height - 24, 11, 11).build();
         checkbox.active = false;
     }
 
@@ -386,11 +394,17 @@ public final class PodzolConfigScreen extends DrawnScreen {
         int max = maxScroll();
         if (max <= 0) return;
         int track = bottom() - TOP;
-        int bar = Math.max(32, Math.min(track * track / (shown.size() * SLOT), track - 8));
+        int bar = barLength();
         int y = Math.max(TOP, (int) scroll * (track - bar) / max + TOP);
         fill(barX(), TOP, barX() + 6, bottom(), 0xFF000000);
         fill(barX(), y, barX() + 6, y + bar, 0xFF808080);
         fill(barX(), y, barX() + 5, y + bar - 1, 0xFFC0C0C0);
+    }
+
+    private int barLength() {
+        int track = bottom() - TOP;
+        // a search with no match leaves no rows, and a very low window still has a bar then
+        return Math.max(32, Math.min(track * track / (Math.max(1, shown.size()) * SLOT), track - 8));
     }
 
     /** The label colour of a Forge button. */
@@ -531,7 +545,7 @@ public final class PodzolConfigScreen extends DrawnScreen {
             scroll -= (float) dy;
         } else {
             int track = bottom() - TOP;
-            int bar = Math.max(32, Math.min(track * track / (shown.size() * SLOT), track - 8));
+            int bar = barLength();
             scroll += (float) (dy * Math.max(1, maxScroll()) / Math.max(1, track - bar));
         }
         clampScroll();
