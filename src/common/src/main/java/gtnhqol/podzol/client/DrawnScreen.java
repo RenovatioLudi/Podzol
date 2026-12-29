@@ -300,6 +300,25 @@ abstract class DrawnScreen extends Screen {
         //#endif
     }
 
+    /**
+     * {@link #centered}, a hundredth of a pixel down and right. At GUI scale 1 a Unifont glyph is drawn at half its size,
+     * so every pixel centre falls between two of its texels. The nudge always takes the first, which keeps the shape of
+     * the undo arrow; without it only a dot is left.
+     */
+    protected void centeredNudged(Component text, int x, int y, int color) {
+        //#if <=1.21.1
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.01F, 0.01F, 0);
+        centered(text, x, y, color);
+        graphics.pose().popPose();
+        //#else
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(0.01F, 0.01F);
+        centered(text, x, y, color);
+        graphics.pose().popMatrix();
+        //#endif
+    }
+
     protected void renderWidget(AbstractWidget widget, int atX, int atY) {
         //#if <=1.21.1
         widget.render(graphics, atX, atY, partial);

@@ -385,7 +385,7 @@ public final class PodzolConfigScreen extends DrawnScreen {
                     taken ? 0xA0A0A0 : value ? 0x00AA00 : 0xAA0000);
         }
         renderWidget(row.undo, x, y);
-        centered(UNDO, row.undo.getX() + 9, rowY + 5, labelColour(row.undo, x, y));
+        centeredNudged(UNDO, row.undo.getX() + 9, rowY + 5, labelColour(row.undo, x, y));
         renderWidget(row.reset, x, y);
         centered(RESET, row.reset.getX() + 9, rowY + 5, labelColour(row.reset, x, y));
     }
