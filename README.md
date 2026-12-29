@@ -1,5 +1,7 @@
 # Podzol (modern port)
 
+[![CurseForge downloads](https://cf.way2muchnoise.eu/1899395.svg)](https://www.curseforge.com/minecraft/mc-mods/podzol-modern)
+
 A port of [NTNewHorizons/Podzol](https://github.com/NTNewHorizons/Podzol) (Minecraft 1.7.10) to 1.20.1 (Forge,
 Fabric) and 1.21.1, 26.1.2, 26.2, 26.3 and 26.4 (NeoForge, Fabric). Not affiliated with Podzol's authors.
 
