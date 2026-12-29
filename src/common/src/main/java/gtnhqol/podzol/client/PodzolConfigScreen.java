@@ -41,6 +41,7 @@ public final class PodzolConfigScreen extends DrawnScreen {
     private final List<Row> shown = new ArrayList<>();
     private String search = "";
     private boolean applyGlobally;
+    private Button doneButton;
     private Button undoAll;
     private Button resetAll;
     private Button checkbox;
@@ -196,10 +197,11 @@ public final class PodzolConfigScreen extends DrawnScreen {
         int undo = glyphButtonWidth(UNDO, "undo");
         int reset = glyphButtonWidth(RESET, "defaults");
         int x = width / 2 - (done + 5 + undo + 5 + reset + 5 + checkWidth()) / 2;
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> {
+        doneButton = addRenderableWidget(Button.builder(Component.empty(), b -> {
             apply();
             onClose();
-        }).bounds(x, height - 29, done, 20).build());
+        }).createNarration(n -> Component.translatable("gui.done"))
+                .bounds(x, height - 29, done, 20).build());
         undoAll = addRenderableWidget(Button.builder(Component.empty(), b -> {
             // as in the original, only the rows the search shows
             for (Row row : shown) {
@@ -419,6 +421,9 @@ public final class PodzolConfigScreen extends DrawnScreen {
         resetAll.active = !shown.stream().allMatch(this::isDefault);
 
         centered(title, width / 2, 8, 0xFFFFFF);
+        // vanilla would draw this label white; Forge's is grey, and yellow under the cursor
+        centered(CommonComponents.GUI_DONE, doneButton.getX() + doneButton.getWidth() / 2, doneButton.getY() + 6,
+                labelColour(doneButton, mouseX, mouseY));
         glyphLabel(undoAll, UNDO, "undo");
         glyphLabel(resetAll, RESET, "defaults");
         renderWidget(checkbox, mouseX, mouseY);
