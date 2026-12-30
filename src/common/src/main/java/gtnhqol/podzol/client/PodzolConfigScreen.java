@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
+//#if <=1.21.1
+import net.minecraft.client.Minecraft;
+//#endif
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -14,7 +17,13 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+//#if >=26.1.2
+import net.minecraft.network.chat.FontDescription;
+//#endif
 import net.minecraft.util.FormattedCharSequence;
+//#if >=26.1.2
+import net.minecraft.resources.Identifier;
+//#endif
 
 /**
  * The config screen the original used, Forge 1.7.10's as GTNH shows it: one row per option (name, value, undo, reset),
@@ -29,7 +38,17 @@ public final class PodzolConfigScreen extends DrawnScreen {
     private static final int TOOLTIP_DELAY = 800;
     private static final int TOOLTIP_WIDTH = 300;
     private static final Component UNDO = Component.literal("↶");
-    private static final Component RESET = Component.literal("☄");
+    /**
+     * In the uniform font, which has 1.7.10's narrow comet. The default font of these versions has a wider one of its
+     * own.
+     */
+    private static final Component RESET = Component.literal("☄").withStyle(style -> style.withFont(
+            //#if >=26.1.2
+            new FontDescription.Resource(Identifier.withDefaultNamespace("uniform"))
+            //#else
+            Minecraft.UNIFORM_FONT
+            //#endif
+    ));
 
     private final Screen parent;
     private final boolean[] values = new boolean[PodzolConfig.Option.values().length];
@@ -389,7 +408,7 @@ public final class PodzolConfigScreen extends DrawnScreen {
         renderWidget(row.undo, x, y);
         centeredNudged(UNDO, row.undo.getX() + 9, rowY + 5, labelColour(row.undo, x, y));
         renderWidget(row.reset, x, y);
-        centered(RESET, row.reset.getX() + 9, rowY + 5, labelColour(row.reset, x, y));
+        centeredNudged(RESET, row.reset.getX() + 9, rowY + 5, labelColour(row.reset, x, y));
     }
 
     private void drawScrollBar() {

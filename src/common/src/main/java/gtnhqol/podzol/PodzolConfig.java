@@ -73,7 +73,10 @@ public final class PodzolConfig {
     private PodzolConfig() {
     }
 
-    /** Reads the file, and writes it when it is new or lacks a key. A file that cannot be read is left alone. */
+    /**
+     * Reads the file, and writes it when it is new, lacks a key or has a value that is not one (which becomes the
+     * default, as in 1.7.10). A file that cannot be read is left alone.
+     */
     public static synchronized void load(Path configDir) {
         file = configDir.resolve(FILE_NAME);
         Properties properties = new Properties();
@@ -86,11 +89,11 @@ public final class PodzolConfig {
                 return;
             }
         }
-        boolean complete = properties.containsKey(PICK_RANGE_KEY);
+        boolean complete = isNumber(properties.getProperty(PICK_RANGE_KEY));
         reset();
         for (Option option : Option.values()) {
             String value = properties.getProperty(option.key);
-            complete &= value != null;
+            complete &= isBoolean(value);
             option.set(parseBoolean(value, option.get()));
         }
         pickBlockRange = parseRange(properties.getProperty(PICK_RANGE_KEY), DEFAULT_PICK_RANGE);
@@ -102,11 +105,12 @@ public final class PodzolConfig {
         if (file == null) return;
         StringBuilder text = new StringBuilder("# Podzol\n");
         for (Option option : Option.values()) {
-            text.append("\n# ").append(option.comment).append('\n');
+            text.append("\n# ").append(option.comment).append(" [default: true]\n");
             text.append(option.key).append('=').append(option.get()).append('\n');
         }
         text.append("\n# ").append(PICK_RANGE_COMMENT)
-                .append(" [").append(MIN_PICK_RANGE).append(" - ").append(MAX_PICK_RANGE).append("]\n");
+                .append(" [range: ").append(MIN_PICK_RANGE).append(" ~ ").append(MAX_PICK_RANGE)
+                .append(", default: ").append(DEFAULT_PICK_RANGE).append("]\n");
         text.append(PICK_RANGE_KEY).append('=').append(pickBlockRange).append('\n');
         try {
             Files.createDirectories(file.getParent());
@@ -125,6 +129,16 @@ public final class PodzolConfig {
         noclipHideOverlays = true;
         noclipPlaceInside = true;
         pickBlockRange = DEFAULT_PICK_RANGE;
+    }
+
+    private static boolean isBoolean(String value) {
+        // both fallbacks agree only when the value itself decides
+        return parseBoolean(value, true) == parseBoolean(value, false);
+    }
+
+    private static boolean isNumber(String value) {
+        // likewise: no number in range is negative
+        return parseRange(value, -1) != -1;
     }
 
     /** "true" and "false" in any case; anything else gives {@code fallback}, as Forge 1.7.10 does. */
